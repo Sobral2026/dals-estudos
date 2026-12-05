@@ -12,7 +12,75 @@ import {
   resumoRevisao,
   ultimaRespostaPorQuestao,
 } from "@/lib/estatisticas";
-import { criarSimulado, useEstado, useMontado } from "@/lib/store";
+import { faltasPorMateria, hojeLocal, proximasAulas } from "@/lib/academico";
+import { criarSimulado, useAcademico, useEstado, useMontado } from "@/lib/store";
+
+const DIAS_CURTOS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+
+function rotuloDia(data: string, hoje: string): string {
+  if (data === hoje) return "Hoje";
+  const [a, m, d] = data.split("-").map(Number);
+  const dia = DIAS_CURTOS[new Date(Date.UTC(a, m - 1, d)).getUTCDay()];
+  return `${dia}, ${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")}`;
+}
+
+function SuaSemana() {
+  const academico = useAcademico();
+  const hoje = hojeLocal();
+  const agora = new Date();
+  const p = (n: number) => String(n).padStart(2, "0");
+  const aulas = proximasAulas(academico, hoje, `${p(agora.getHours())}:${p(agora.getMinutes())}`, 3);
+  const nomeMateria = (id: string) => academico.materias.find((m) => m.id === id)?.nome ?? "Matéria excluída";
+  const alertas = faltasPorMateria(academico).filter((r) => r.nivel === "atencao" || r.nivel === "estourou");
+
+  if (academico.materias.length === 0) {
+    return (
+      <Cartao>
+        <h2 className="font-display text-xl tracking-wide text-dals-800">Sua semana</h2>
+        <p className="mt-2 text-sm text-neutral-700">Cadastre suas matérias e aulas para ver aqui o que vem pela frente.</p>
+        <Link href="/materias" className="mt-1 inline-flex min-h-11 items-center font-semibold text-dals-700 underline">
+          Cadastrar matérias
+        </Link>
+      </Cartao>
+    );
+  }
+
+  return (
+    <Cartao>
+      <div className="mb-3 flex items-center justify-between">
+        <h2 className="font-display text-xl tracking-wide text-dals-800">Sua semana</h2>
+        <Link href="/cronograma" className="inline-flex min-h-11 items-center text-sm font-semibold text-dals-700 hover:underline">
+          Cronograma
+        </Link>
+      </div>
+      {alertas.length > 0 && (
+        <ul className="mb-3 space-y-2">
+          {alertas.map((r) => (
+            <li key={r.materiaId} className="rounded-lg bg-erro-suave p-3 text-sm font-semibold text-erro">
+              {r.nivel === "estourou"
+                ? `${nomeMateria(r.materiaId)}: limite de faltas excedido (${r.faltas} de ${r.limite}).`
+                : `${nomeMateria(r.materiaId)}: atenção às faltas, restam ${r.restantes} de ${r.limite}.`}
+            </li>
+          ))}
+        </ul>
+      )}
+      {aulas.length === 0 ? (
+        <p className="text-sm text-neutral-600">Nenhuma aula futura cadastrada.</p>
+      ) : (
+        <ul className="divide-y divide-neutral-200">
+          {aulas.map((a) => (
+            <li key={a.id} className="py-3">
+              <div className="text-sm font-semibold">
+                {nomeMateria(a.materiaId)} · {rotuloDia(a.data, hoje)}, {a.inicio}–{a.fim}
+              </div>
+              {a.conteudo && <p className="mt-1 text-sm text-neutral-700">{a.conteudo}</p>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </Cartao>
+  );
+}
 
 export default function Inicio() {
   const router = useRouter();
@@ -33,6 +101,7 @@ export default function Inicio() {
 
   return (
     <div className="space-y-6">
+      <SuaSemana />
       <div className="overflow-hidden rounded-2xl bg-dals-800 p-6 text-white sm:p-8">
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-dals-200">Diretório Acadêmico Luiz Sobral</p>
         <h1 className="mt-2 font-display text-3xl font-semibold tracking-wide sm:text-4xl">Bora estudar, futuro médico.</h1>

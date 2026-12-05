@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   ACADEMICO_VAZIO,
   addAulas,
@@ -8,6 +8,7 @@ import {
   dataValida,
   expandirSemanal,
   faltasPorMateria,
+  hojeLocal,
   marcarPresenca,
   mediaMateria,
   normalizarTag,
@@ -222,5 +223,14 @@ describe("conexoes", () => {
       ],
     };
     expect(conexoes(a).map((c) => c.tag)).toEqual(["z", "a"]);
+  });
+});
+
+describe("hojeLocal", () => {
+  it("usa a data local, não UTC", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 7, 23, 30));
+    expect(hojeLocal()).toBe("2026-12-07");
+    vi.useRealTimers();
   });
 });

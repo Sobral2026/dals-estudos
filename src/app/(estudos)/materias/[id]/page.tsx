@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { BarraProgresso, Botao, Cartao, SeloStatus, TituloPagina } from "@/components/ui";
-import { faltasPorMateria, mediaMateria } from "@/lib/academico";
+import { faltasPorMateria, hojeLocal, mediaMateria } from "@/lib/academico";
 import { definirPresenca, excluirAvaliacao, excluirMateria, lancarAvaliacao, useAcademico } from "@/lib/store";
 
 const campo = "mt-1 min-h-11 w-full rounded-lg border border-neutral-300 px-3 py-2.5 font-normal outline-none focus:border-dals-600";
@@ -15,12 +15,6 @@ const ROTULO_NIVEL = { "sem-limite": "Sem limite", ok: "Dentro do limite", atenc
 
 const fmt = (n: number) => n.toFixed(1).replace(".", ",");
 const fmtData = (d: string) => d.split("-").reverse().join("/");
-
-function hojeLocal(): string {
-  const d = new Date();
-  const p = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-}
 
 export default function PaginaMateria() {
   const { id } = useParams<{ id: string }>();

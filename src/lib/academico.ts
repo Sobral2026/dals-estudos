@@ -9,6 +9,13 @@ function paraUtc(d: string): number {
   return Date.UTC(a, m - 1, dia);
 }
 
+/** Data de hoje no relógio local (não UTC), formato YYYY-MM-DD. */
+export function hojeLocal(): string {
+  const d = new Date();
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
 export function dataValida(d: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
   const ms = paraUtc(d);

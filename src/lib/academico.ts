@@ -16,6 +16,18 @@ export function hojeLocal(): string {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
+/** Hora atual no relógio local, formato HH:MM. */
+export function agoraLocal(): string {
+  const d = new Date();
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+/** A aula já começou? Só então faz sentido marcar presença ou falta. */
+export function aulaJaComecou(a: { data: string; inicio: string }, hoje: string, agoraHora: string): boolean {
+  return a.data < hoje || (a.data === hoje && a.inicio <= agoraHora);
+}
+
 export function dataValida(d: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
   const ms = paraUtc(d);

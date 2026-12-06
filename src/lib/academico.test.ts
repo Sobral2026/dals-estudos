@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   ACADEMICO_VAZIO,
+  agoraLocal,
   addAulas,
+  aulaJaComecou,
   addAvaliacao,
   addMateria,
   conexoes,
@@ -253,6 +255,30 @@ describe("conexoes", () => {
       ],
     };
     expect(conexoes(a).map((c) => c.tag)).toEqual(["a", "b"]);
+  });
+});
+
+describe("aulaJaComecou", () => {
+  it("dia anterior já começou; dia seguinte não", () => {
+    expect(aulaJaComecou({ data: "2026-12-06", inicio: "23:00" }, "2026-12-07", "00:01")).toBe(true);
+    expect(aulaJaComecou({ data: "2026-12-08", inicio: "00:00" }, "2026-12-07", "23:59")).toBe(false);
+  });
+  it("hoje: só depois do horário de início, inclusive às HH:MM exatas", () => {
+    expect(aulaJaComecou({ data: "2026-12-07", inicio: "18:00" }, "2026-12-07", "08:00")).toBe(false);
+    expect(aulaJaComecou({ data: "2026-12-07", inicio: "18:00" }, "2026-12-07", "18:00")).toBe(true);
+    expect(aulaJaComecou({ data: "2026-12-07", inicio: "08:00" }, "2026-12-07", "18:00")).toBe(true);
+  });
+});
+
+describe("agoraLocal", () => {
+  it("usa a hora local com zero à esquerda", () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date(2026, 11, 7, 7, 5));
+      expect(agoraLocal()).toBe("07:05");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

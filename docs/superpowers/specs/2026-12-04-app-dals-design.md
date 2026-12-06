@@ -62,7 +62,7 @@ Jornal (início)
 
 Área do aluno
   - Hoje / Próximas aulas
-  - Cronograma (semana e mês)
+  - Cronograma (semana; a visão de mês fica para uma próxima etapa, decisão tomada na execução)
   - Matérias (faltas, notas, conteúdos de cada uma)
   - Conexões entre matérias
 ```

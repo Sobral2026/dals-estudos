@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { BarraProgresso, Botao, Cartao, SeloStatus, TituloPagina } from "@/components/ui";
-import { faltasPorMateria, hojeLocal, mediaMateria } from "@/lib/academico";
+import { agoraLocal, aulaJaComecou, faltasPorMateria, hojeLocal, mediaMateria } from "@/lib/academico";
 import { definirPresenca, excluirAvaliacao, excluirMateria, lancarAvaliacao, useAcademico } from "@/lib/store";
 
 const campo = "mt-1 min-h-11 w-full rounded-lg border border-neutral-300 px-3 py-2.5 font-normal outline-none focus:border-dals-600";
@@ -41,6 +41,7 @@ export default function PaginaMateria() {
   const resumo = faltasPorMateria(academico).find((r) => r.materiaId === materia.id);
   const { media, atingiuMedia } = mediaMateria(academico, materia.id);
   const hoje = hojeLocal();
+  const agora = agoraLocal();
   const aulas = academico.aulas
     .filter((a) => a.materiaId === materia.id)
     .sort((a, b) => (a.data + a.inicio).localeCompare(b.data + b.inicio));
@@ -126,7 +127,7 @@ export default function PaginaMateria() {
                     ))}
                   </ul>
                 )}
-                {a.data <= hoje && (
+                {aulaJaComecou(a, hoje, agora) && (
                   <div className="mt-2 flex flex-wrap gap-2">
                     <Botao variante={a.presenca === "presente" ? "primario" : "secundario"} className={botaoPresenca} aria-pressed={a.presenca === "presente"} aria-label={`Presente na aula de ${a.data.slice(8, 10)}/${a.data.slice(5, 7)} às ${a.inicio}`} onClick={() => definirPresenca(a.id, "presente")}>
                       Presente

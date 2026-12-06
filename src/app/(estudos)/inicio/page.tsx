@@ -56,10 +56,17 @@ function SuaSemana() {
       {alertas.length > 0 && (
         <ul className="mb-3 space-y-2">
           {alertas.map((r) => (
-            <li key={r.materiaId} className="rounded-lg bg-erro-suave p-3 text-sm font-semibold text-erro">
+            <li
+              key={r.materiaId}
+              className={`rounded-lg p-3 text-sm font-semibold ${
+                r.nivel === "estourou" ? "bg-erro-suave text-erro" : "bg-alerta-suave text-dals-950"
+              }`}
+            >
               {r.nivel === "estourou"
                 ? `${nomeMateria(r.materiaId)}: limite de faltas excedido (${r.faltas} de ${r.limite}).`
-                : `${nomeMateria(r.materiaId)}: atenção às faltas, restam ${r.restantes} de ${r.limite}.`}
+                : r.restantes === 0
+                  ? `${nomeMateria(r.materiaId)}: você está no limite de faltas (${r.faltas} de ${r.limite}).`
+                  : `${nomeMateria(r.materiaId)}: atenção às faltas, restam ${r.restantes} de ${r.limite}.`}
             </li>
           ))}
         </ul>

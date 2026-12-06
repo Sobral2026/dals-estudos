@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Botao, Cartao, SeloStatus, TituloPagina } from "@/components/ui";
-import { expandirSemanal, hojeLocal } from "@/lib/academico";
+import { agoraLocal, aulaJaComecou, expandirSemanal, hojeLocal, normalizarTag } from "@/lib/academico";
 import { cadastrarAulas, definirPresenca, useAcademico } from "@/lib/store";
 
 const campo = "mt-1 min-h-11 w-full rounded-lg border border-neutral-300 px-3 py-2.5 font-normal outline-none focus:border-dals-600";
@@ -31,6 +31,7 @@ function segundaDe(d: string): string {
 export default function PaginaCronograma() {
   const academico = useAcademico();
   const hoje = hojeLocal();
+  const agora = agoraLocal();
   const [inicioSemana, setInicioSemana] = useState(() => segundaDe(hojeLocal()));
 
   const [materiaId, setMateriaId] = useState("");
@@ -66,10 +67,11 @@ export default function PaginaCronograma() {
         inicio,
         fim,
         conteudo: conteudo.trim(),
+        // Sem repetidas ("Coração, coracao" é um tema só): mantém a primeira grafia.
         tags: tags
           .split(",")
           .map((t) => t.trim())
-          .filter(Boolean),
+          .filter((t, i, todas) => t !== "" && todas.findIndex((o) => normalizarTag(o) === normalizarTag(t)) === i),
       },
       repetir ? ate : data,
       () => crypto.randomUUID(),
@@ -148,7 +150,7 @@ export default function PaginaCronograma() {
                             ))}
                           </ul>
                         )}
-                        {a.data <= hoje && (
+                        {aulaJaComecou(a, hoje, agora) && (
                           <div className="mt-2 flex flex-wrap gap-2">
                             <Botao variante={a.presenca === "presente" ? "primario" : "secundario"} className={botaoPresenca} aria-pressed={a.presenca === "presente"} aria-label={`Presente na aula de ${a.data.slice(8, 10)}/${a.data.slice(5, 7)} às ${a.inicio}`} onClick={() => definirPresenca(a.id, "presente")}>
                               Presente

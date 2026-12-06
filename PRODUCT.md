@@ -20,7 +20,7 @@ Feita pelo diretório acadêmico dos próprios estudantes, gratuita e não comer
 
 ## Operating Context
 
-- Área pública: `/`, `/jornal`, `/jornal/[slug]`, `/entrar`. Área reservada (exige sessão): início, questões, simulado, resultado, revisão, desempenho, trilhas, biblioteca, vídeos. Painel editorial para revisor, editor ou administrador.
+- Área pública: `/`, `/jornal`, `/jornal/[slug]`, `/entrar`. Área reservada (exige sessão): início, questões, simulado, resultado, revisão, desempenho, trilhas, biblioteca, vídeos, matérias (`/materias`), cronograma (`/cronograma`) e conexões (`/conexoes`). Painel editorial para revisor, editor ou administrador.
 - Fluxo editorial: Envio → Triagem → Revisão acadêmica → Aprovação → Publicação, com devolução, reenvio versionado e retirada justificada.
 - Exportação de questões em PDF (só questões, gabarito separado ou comentado), apenas de itens que permitem download.
 
@@ -28,6 +28,7 @@ Feita pelo diretório acadêmico dos próprios estudantes, gratuita e não comer
 
 - Estado atual: **protótipo**, não o site definitivo. Next.js 15 + React 19 + Tailwind 4, componentes de cliente, estado em `localStorage`, sem backend. Login de demonstração sem senha (escolha de papel).
 - Taxonomias (períodos/disciplinas FMC, áreas ENAMED) e a "média da turma" são **dados de exemplo** e devem continuar rotulados assim até haver dados oficiais.
+- Módulo de vida acadêmica (matérias, cronograma, faltas, notas, conexões) com dados só no aparelho; importação de PDF pendente de exemplo.
 - Em aberto: endosso institucional formal da FMC além do envio de questões pelos professores; autenticação real e verificação de vínculo.
 
 ## Brand Commitments

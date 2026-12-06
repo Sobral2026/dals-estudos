@@ -13,16 +13,21 @@ import { useSyncExternalStore } from "react";
 import { MATERIAIS_INICIAIS, POSTS_INICIAIS } from "@/data/conteudo-inicial";
 import { questaoPorId } from "@/data/questoes";
 import { versaoAtual } from "./biblioteca";
+import { ACADEMICO_VAZIO, addAulas, addAvaliacao, addMateria, marcarPresenca, removerAvaliacao, removerMateria } from "./academico";
 import { aplicarMovimentoContribuicao, validarProposta } from "./colaboracao";
 import { temNivel, transicao, type AcaoFluxo } from "./permissoes";
 import { proximoEstadoRevisao } from "./revisao";
 import type {
+  Academico,
+  Aula,
+  Avaliacao,
   Confianca,
   Contribuicao,
   EstadoRevisao,
   EventoAuditoria,
   Letra,
   Material,
+  Materia,
   ModoSimulado,
   Post,
   RegistroResposta,
@@ -33,7 +38,7 @@ import type {
 } from "./types";
 
 const CHAVE = "dals-questoes:v1";
-const VERSAO_SCHEMA = 2;
+const VERSAO_SCHEMA = 3;
 
 export interface Estado {
   versaoSchema?: number;
@@ -46,6 +51,7 @@ export interface Estado {
   posts?: Post[];
   auditoria?: EventoAuditoria[];
   videos?: Video[];
+  academico?: Academico;
 }
 
 const VAZIO: Estado = {
@@ -59,10 +65,16 @@ const VAZIO: Estado = {
   materiais: MATERIAIS_INICIAIS,
   posts: POSTS_INICIAIS,
   auditoria: [],
+  academico: ACADEMICO_VAZIO,
 };
 
 let cache: Estado | null = null;
 const ouvintes = new Set<() => void>();
+
+/** Aceita só listas de verdade; qualquer outra coisa (null, objeto, texto) vira lista vazia. */
+function listaOuVazia<T>(v: T[] | undefined | null): T[] {
+  return Array.isArray(v) ? v : [];
+}
 
 /** Acrescenta os campos novos sem tocar nos existentes. */
 export function migrar(bruto: Partial<Estado>): Estado {
@@ -73,6 +85,11 @@ export function migrar(bruto: Partial<Estado>): Estado {
     posts: bruto.posts ?? POSTS_INICIAIS,
     auditoria: bruto.auditoria ?? [],
     videos: bruto.videos ?? [],
+    academico: {
+      materias: listaOuVazia(bruto.academico?.materias),
+      aulas: listaOuVazia(bruto.academico?.aulas),
+      avaliacoes: listaOuVazia(bruto.academico?.avaliacoes),
+    },
     versaoSchema: VERSAO_SCHEMA,
   };
 }
@@ -115,6 +132,10 @@ function assinar(f: () => void) {
 
 export function useEstado() {
   return useSyncExternalStore(assinar, ler, () => VAZIO);
+}
+
+export function useAcademico(): Academico {
+  return useEstado().academico ?? ACADEMICO_VAZIO;
 }
 
 /** true só no navegador, depois da hidratação (o servidor não enxerga o localStorage). */
@@ -487,4 +508,40 @@ export function mudarStatusPost(id: string, status: Post["status"]) {
       auditoria: auditar(e, `mudou post para ${status}`, post.titulo),
     };
   });
+}
+
+// ---------- Vida acadêmica ----------
+
+function academicoDe(e: Estado): Academico {
+  return e.academico ?? ACADEMICO_VAZIO;
+}
+
+export function cadastrarMateria(m: Omit<Materia, "id">): string {
+  const id = crypto.randomUUID();
+  gravar((e) => ({ ...e, academico: addMateria(academicoDe(e), { ...m, id }) }));
+  return id;
+}
+
+export function excluirMateria(id: string) {
+  gravar((e) => ({ ...e, academico: removerMateria(academicoDe(e), id) }));
+}
+
+export function cadastrarAulas(aulas: Aula[]) {
+  gravar((e) => ({ ...e, academico: addAulas(academicoDe(e), aulas) }));
+}
+
+export function definirPresenca(aulaId: string, p?: "presente" | "falta") {
+  gravar((e) => ({ ...e, academico: marcarPresenca(academicoDe(e), aulaId, p) }));
+}
+
+/** Devolve a mensagem de erro, se houver (e então não grava). */
+export function lancarAvaliacao(av: Omit<Avaliacao, "id">): string | undefined {
+  const r = addAvaliacao(academicoDe(ler()), { ...av, id: crypto.randomUUID() });
+  if (r.erro) return r.erro;
+  gravar((e) => ({ ...e, academico: r.academico }));
+  return undefined;
+}
+
+export function excluirAvaliacao(id: string) {
+  gravar((e) => ({ ...e, academico: removerAvaliacao(academicoDe(e), id) }));
 }

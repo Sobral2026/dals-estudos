@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { BarraInferior } from "@/components/BarraInferior";
 import { useEstado, useMontado } from "@/lib/store";
 
 /** Ambiente público (Jornal DALS): acesso sem login. */
@@ -11,7 +12,7 @@ export default function LayoutPublico({ children }: { children: React.ReactNode 
   const logado = montado && !!sessao;
 
   return (
-    <div className="flex min-h-screen flex-col bg-white">
+    <div className="flex min-h-screen flex-col bg-white pb-14 lg:pb-0">
       <header className="sticky top-0 z-30 border-b border-black/5 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3 sm:px-6">
           <Link href="/" className="flex items-center gap-3">
@@ -45,6 +46,8 @@ export default function LayoutPublico({ children }: { children: React.ReactNode 
           <span className="text-xs text-dals-200">Protótipo · conteúdo de exemplo</span>
         </div>
       </footer>
+
+      <BarraInferior atual="jornal" areaDoAluno={logado ? "/inicio" : "/entrar"} />
     </div>
   );
 }

@@ -268,3 +268,35 @@ export interface Trilha {
   descricao: string;
   blocos: BlocoTrilha[];
 }
+
+export interface Materia {
+  id: string;
+  nome: string;
+  limiteFaltas?: number;
+  mediaMinima?: number;
+}
+
+export interface Aula {
+  id: string;
+  materiaId: string;
+  data: string;
+  inicio: string;
+  fim: string;
+  conteudo: string;
+  tags: string[];
+  presenca?: "presente" | "falta";
+}
+
+export interface Avaliacao {
+  id: string;
+  materiaId: string;
+  nome: string;
+  nota: number;
+  peso: number;
+}
+
+export interface Academico {
+  materias: Materia[];
+  aulas: Aula[];
+  avaliacoes: Avaliacao[];
+}

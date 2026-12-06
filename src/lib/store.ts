@@ -71,6 +71,11 @@ const VAZIO: Estado = {
 let cache: Estado | null = null;
 const ouvintes = new Set<() => void>();
 
+/** Aceita só listas de verdade; qualquer outra coisa (null, objeto, texto) vira lista vazia. */
+function listaOuVazia<T>(v: T[] | undefined | null): T[] {
+  return Array.isArray(v) ? v : [];
+}
+
 /** Acrescenta os campos novos sem tocar nos existentes. */
 export function migrar(bruto: Partial<Estado>): Estado {
   return {
@@ -81,9 +86,9 @@ export function migrar(bruto: Partial<Estado>): Estado {
     auditoria: bruto.auditoria ?? [],
     videos: bruto.videos ?? [],
     academico: {
-      materias: bruto.academico?.materias ?? [],
-      aulas: bruto.academico?.aulas ?? [],
-      avaliacoes: bruto.academico?.avaliacoes ?? [],
+      materias: listaOuVazia(bruto.academico?.materias),
+      aulas: listaOuVazia(bruto.academico?.aulas),
+      avaliacoes: listaOuVazia(bruto.academico?.avaliacoes),
     },
     versaoSchema: VERSAO_SCHEMA,
   };

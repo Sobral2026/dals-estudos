@@ -62,8 +62,9 @@ export default function PaginaMateria() {
   }
 
   function excluir() {
-    excluirMateria(materia!.id);
+    const id = materia!.id;
     router.push("/materias");
+    excluirMateria(id);
   }
 
   const botaoPresenca = "min-h-11 min-w-11 px-3";
@@ -127,13 +128,13 @@ export default function PaginaMateria() {
                 )}
                 {a.data <= hoje && (
                   <div className="mt-2 flex flex-wrap gap-2">
-                    <Botao variante={a.presenca === "presente" ? "primario" : "secundario"} className={botaoPresenca} aria-pressed={a.presenca === "presente"} onClick={() => definirPresenca(a.id, "presente")}>
+                    <Botao variante={a.presenca === "presente" ? "primario" : "secundario"} className={botaoPresenca} aria-pressed={a.presenca === "presente"} aria-label={`Presente na aula de ${a.data.slice(8, 10)}/${a.data.slice(5, 7)} às ${a.inicio}`} onClick={() => definirPresenca(a.id, "presente")}>
                       Presente
                     </Botao>
-                    <Botao variante={a.presenca === "falta" ? "primario" : "secundario"} className={botaoPresenca} aria-pressed={a.presenca === "falta"} onClick={() => definirPresenca(a.id, "falta")}>
+                    <Botao variante={a.presenca === "falta" ? "primario" : "secundario"} className={botaoPresenca} aria-pressed={a.presenca === "falta"} aria-label={`Falta na aula de ${a.data.slice(8, 10)}/${a.data.slice(5, 7)} às ${a.inicio}`} onClick={() => definirPresenca(a.id, "falta")}>
                       Falta
                     </Botao>
-                    <Botao variante="fantasma" className={botaoPresenca} onClick={() => definirPresenca(a.id, undefined)}>
+                    <Botao variante="fantasma" className={botaoPresenca} aria-label={`Limpar presença da aula de ${a.data.slice(8, 10)}/${a.data.slice(5, 7)} às ${a.inicio}`} onClick={() => definirPresenca(a.id, undefined)}>
                       Limpar
                     </Botao>
                   </div>

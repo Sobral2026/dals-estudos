@@ -42,6 +42,15 @@ describe("migrar (localStorage v1 → v2)", () => {
     expect(v3.academico?.avaliacoes).toEqual([]);
   });
 
+  it("academico nulo ou com campos de tipo errado vira vazio, sem lançar erro", () => {
+    const base = { historico: [], revisao: {}, simulados: {}, reportes: [] };
+    const vazio = { materias: [], aulas: [], avaliacoes: [] };
+    expect(migrar({ ...base, academico: null as never }).academico).toEqual(vazio);
+    expect(
+      migrar({ ...base, academico: { materias: "x", aulas: {}, avaliacoes: 5 } as never }).academico,
+    ).toEqual(vazio);
+  });
+
   it("não sobrescreve academico já preenchido", () => {
     const academico = { materias: [{ id: "m1", nome: "A" }], aulas: [], avaliacoes: [] };
     const v3 = migrar({ historico: [], revisao: {}, simulados: {}, reportes: [], academico });

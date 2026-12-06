@@ -115,6 +115,17 @@ describe("mediaMateria", () => {
     expect(r.media).toBeNull();
     expect(r.atingiuMedia).toBeNull();
   });
+  it("soma de pesos 0 vira média null, não NaN", () => {
+    const a: Academico = {
+      materias: [{ id: "m1", nome: "A" }],
+      aulas: [],
+      avaliacoes: [{ id: "x", materiaId: "m1", nome: "P", nota: 8, peso: 0 }],
+    };
+    const r = mediaMateria(a, "m1");
+    expect(r.media).toBeNull();
+    expect(r.pesoTotal).toBe(0);
+    expect(r.atingiuMedia).toBeNull();
+  });
   it("média mínima", () => {
     const a = { ...base, materias: [{ id: "m1", nome: "A", mediaMinima: 7 }] };
     expect(mediaMateria(a, "m1").atingiuMedia).toBe(false);
@@ -180,6 +191,14 @@ describe("proximasAulas", () => {
   it("filtra e ordena", () => {
     expect(proximasAulas(a, "2026-12-07", "10:00", 10).map((x) => x.id)).toEqual(["agora", "cedo", "tarde"]);
   });
+  it("aula que termina exatamente agora ainda conta", () => {
+    const b: Academico = {
+      materias: [],
+      avaliacoes: [],
+      aulas: [aula({ id: "limite", inicio: "09:00", fim: "10:00" }), aula({ id: "ja-foi", inicio: "08:00", fim: "09:59" })],
+    };
+    expect(proximasAulas(b, "2026-12-07", "10:00", 10).map((x) => x.id)).toEqual(["limite"]);
+  });
   it("respeita max", () => {
     expect(proximasAulas(a, "2026-12-07", "10:00", 2).map((x) => x.id)).toEqual(["agora", "cedo"]);
   });
@@ -224,13 +243,27 @@ describe("conexoes", () => {
     };
     expect(conexoes(a).map((c) => c.tag)).toEqual(["z", "a"]);
   });
+  it("em empate de matérias, ordena em ordem alfabética", () => {
+    const a: Academico = {
+      materias: mats,
+      avaliacoes: [],
+      aulas: [
+        aula({ id: "a1", materiaId: "m1", tags: ["b", "a"] }),
+        aula({ id: "a2", materiaId: "m2", tags: ["b", "a"] }),
+      ],
+    };
+    expect(conexoes(a).map((c) => c.tag)).toEqual(["a", "b"]);
+  });
 });
 
 describe("hojeLocal", () => {
   it("usa a data local, não UTC", () => {
     vi.useFakeTimers();
-    vi.setSystemTime(new Date(2026, 11, 7, 23, 30));
-    expect(hojeLocal()).toBe("2026-12-07");
-    vi.useRealTimers();
+    try {
+      vi.setSystemTime(new Date(2026, 11, 7, 23, 30));
+      expect(hojeLocal()).toBe("2026-12-07");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
